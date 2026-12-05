@@ -6,9 +6,9 @@ Due Tuesday 8 December 2026, 11:59 pm.
 | --- | --- | --- |
 | `common.py` | everyone | Shared formats and neighbor order |
 | `cell_queue.py`, `maze_loader.py` | Person 1: | Queue (replace the temporary deque), maze loading |
-| `planner.py` | Person 2: | Wavefront and trajectory |
-| `visualize.py`, `main.py` | Person 3: | Plots and printed output |
-| `tests.py` | Person 4: | Tests |
+| `planner.py` | Hakeem Mohammed | Wavefront and trajectory |
+| `visualize.py`, `main.py` | Mahmoud Mazen | Plots and printed output |
+| `tests.py` | Yomna Sabry | Tests |
 | `report/outline.md` | Person 5: | Report and video |
 
 `maps.py` holds the PDF example. Put `maze.mat` in this folder.
