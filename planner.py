@@ -80,6 +80,7 @@ def planner(map, start_row, start_column):
                 # and stop looking at neighbours
                 break
         # if the loop finishes without updating row and col, then it got stuck
+        # this should never happen on a correctly filled map
         else:
             raise RuntimeError(f"stuck at {row},{col}, value {value_map[row][col]}")
     
