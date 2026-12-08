@@ -16,7 +16,7 @@ def planner(map, start_row, start_column):
             Empty if the start is invalid (outside or on an obstacle) or no
             path exists. With no goal, value_map is a copy of map.
     """
-    value_map = [list(row) for row in map]
+    value_map = [[int(cell) for cell in row] for row in map]
 
     # an empty trajectory represents an invalid start or no path exists
     trajectory = []
