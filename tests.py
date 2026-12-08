@@ -1,4 +1,4 @@
-"""Tests for the wavefront planner. Owner: Yomna Sabry.
+"""Tests for the wavefront planner.
 
 Run with:   python -m unittest tests -v
 Timing:     python tests.py --timing
@@ -17,12 +17,14 @@ What is tested
      Case 5 no goal            -> value_map not filled, trajectory empty
 4. Edge cases: map without a border, single row, single column, narrow
    corridor, diagonal gap, large open map, input map not modified.
-5. The big maze from maze.mat.
-6. Stress tests: random maps compared cell by cell with a reference BFS.
+5. The big maze from maze.mat (skipped if maze.mat or scipy is missing).
+6. Input types: numpy arrays (uint8, int64, float64) and the raw maze.mat
+   array, as a grader might pass them (skipped if numpy or scipy is missing).
+7. Stress tests: random maps compared cell by cell with a reference BFS.
    One set has a border and one goal. The other set has no fixed shape:
    with or without a border, 0 to 3 goals, starts that may be outside.
 
-Plots for the report: python tests/plot_results.py
+Figures for the report: python main.py --save
 
 Every non-empty trajectory is checked by check_trajectory(): it starts at the
 start, ends at the goal, moves to one of the 8 neighbours each step, never
@@ -39,6 +41,15 @@ from cell_queue import CellQueue
 from common import DIRECTIONS, FREE, GOAL, OBSTACLE
 from maps import EXAMPLE_MAP, EXAMPLE_START, MAZE_START
 from planner import planner
+
+try:  # optional: only the input-type and big-maze tests need these
+    import numpy
+except ImportError:
+    numpy = None
+try:
+    import scipy.io
+except ImportError:
+    scipy = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MAZE_PATH = os.path.join(HERE, "maze.mat")
@@ -416,8 +427,41 @@ class EdgeCaseTests(PlannerTestCase):
         self.assertEqual(first, second)
 
 
+# ------------------------------------------------------------ input types
+@unittest.skipIf(numpy is None, "numpy not installed")
+class InputTypeTests(PlannerTestCase):
+    """A grader may pass numpy arrays instead of lists of lists. scipy loads
+    maze.mat as uint8, which only holds 0 to 255, so the planner must not
+    keep that type for the wave values (the big maze goes up to 2286)."""
+
+    def test_numpy_arrays_of_any_type(self):
+        for dtype in (numpy.uint8, numpy.int64, numpy.float64):
+            with self.subTest(dtype=dtype.__name__):
+                value_map, trajectory = planner(numpy.array(EXAMPLE_MAP, dtype=dtype),
+                                                *EXAMPLE_START)
+                self.assertEqual(value_map, PDF_VALUE_MAP)
+                self.assertEqual(trajectory, PDF_TRAJECTORY)
+                # plain Python ints, so they print as 21 and not 21.0
+                self.assertIs(type(value_map[1][1]), int)
+
+    @unittest.skipUnless(scipy is not None and os.path.exists(MAZE_PATH),
+                         "scipy or maze.mat missing")
+    def test_raw_maze_from_loadmat(self):
+        """Pass the uint8 array from scipy.io.loadmat directly, without
+        maze_loader. Before the int() fix, values wrapped from 255 back to 0
+        and the trajectory had 190 points instead of 2234."""
+        raw = scipy.io.loadmat(MAZE_PATH)["map"]
+        self.assertEqual(raw.dtype, numpy.uint8)
+        value_map, trajectory = planner(raw, *MAZE_START)
+        self.assertEqual(max(max(row) for row in value_map), 2286)
+        self.assertEqual(len(trajectory), 2234)
+        expected = reference_bfs([[int(v) for v in row] for row in raw])
+        self.assertEqual(value_map, expected)
+
+
 # --------------------------------------------------------------- big maze
 @unittest.skipUnless(os.path.exists(MAZE_PATH), "maze.mat not found")
+@unittest.skipIf(scipy is None, "scipy not installed (needed to read maze.mat)")
 class BigMazeTests(PlannerTestCase):
     @classmethod
     def setUpClass(cls):
