@@ -27,7 +27,7 @@ def _finish_plot(fig, save_path):
 
 
 def plot_result(map, trajectory, title="Trajectory Map", save_path=None,
-                value_map=None):
+                value_map=None, start=None):
     """Plot obstacles, free cells, start, goal and path.
 
     Args:
@@ -39,6 +39,8 @@ def plot_result(map, trajectory, title="Trajectory Map", save_path=None,
             otherwise show the figure.
         value_map: optional wave values to print inside the cells.
             Only shown on small maps, where they stay readable.
+        start: optional [row, column], 1-based. When the trajectory is
+            empty, the start cell is still marked with this coordinates.
     """
     rows = len(map)
     cols = len(map[0]) if rows else 0
@@ -52,9 +54,13 @@ def plot_result(map, trajectory, title="Trajectory Map", save_path=None,
 
     # Build the display grid: free / obstacle / goal, then overlay the path.
     # The goal keeps its own colour, the first trajectory point is the start.
+    # With an empty trajectory, fall back to the optional start coordinates.
     picture = [[OBSTACLE if cell == OBSTACLE else (GOAL if cell == GOAL else FREE)
                 for cell in row] for row in map]
-    for index, point in enumerate(trajectory or []):
+    points = list(trajectory or [])
+    if not points and start is not None:
+        points = [start]
+    for index, point in enumerate(points):
         r_idx, c_idx = point[0] - 1, point[1] - 1  # 1-based to 0-based
         if 0 <= r_idx < rows and 0 <= c_idx < cols and picture[r_idx][c_idx] != GOAL:
             picture[r_idx][c_idx] = 4 if index == 0 else 3
@@ -80,8 +86,13 @@ def plot_result(map, trajectory, title="Trajectory Map", save_path=None,
     else:
         # On a large map one cell is invisible, so mark start and goal
         # with a dot that stays visible at any size.
+        start_point = None
         if trajectory:
-            r_idx, c_idx = trajectory[0][0] - 1, trajectory[0][1] - 1
+            start_point = trajectory[0]
+        elif start is not None:
+            start_point = start
+        if start_point is not None:
+            r_idx, c_idx = start_point[0] - 1, start_point[1] - 1
             if 0 <= r_idx < rows and 0 <= c_idx < cols:
                 ax.scatter([c_idx], [r_idx], s=110, c="#0080ff",
                            edgecolors="black", linewidths=0.8, zorder=6)

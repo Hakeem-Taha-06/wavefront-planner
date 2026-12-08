@@ -4,7 +4,7 @@ import os
 from maps import EXAMPLE_MAP, EXAMPLE_START, MAZE_START
 from maze_loader import load_maze
 from planner import planner
-from visualize import plot_result, print_result
+from visualize import SMALL_MAP_LIMIT, plot_result, print_result
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPORT_DIR = os.path.join(HERE, "report")
@@ -16,13 +16,13 @@ def run(grid, start, title, save_path=None):
     cols = len(grid[0]) if rows else 0
     # Print the full value_map only where it fits on screen (the small
     # PDF example); for the big maze the numbers would flood the terminal.
-    if rows <= 25 and cols <= 25:
+    if rows <= SMALL_MAP_LIMIT and cols <= SMALL_MAP_LIMIT:
         print_result(value_map, trajectory)
     else:
         print(f"trajectory length: {len(trajectory)} steps")
     full_title = f"{title}\nstart {list(start)}, {len(trajectory)} nodes"
     plot_result(grid, trajectory, full_title,
-                save_path=save_path, value_map=value_map)
+                save_path=save_path, value_map=value_map, start=list(start))
 
 
 def main():
