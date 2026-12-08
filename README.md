@@ -26,7 +26,7 @@ SBEG 207 Introduction to Algorithms, Project 1, Cairo University, Faculty of Eng
 - [Quick start](#-quick-start)
 - [How the algorithm works](#-how-the-algorithm-works)
 - [Results](#-results)
-- [Using `planner` in your own code](#-using-planner-in-your-own-code)
+- [Using `planner` in code](#-using-planner-in-code)
 - [Project structure](#-project-structure)
 - [Testing](#-testing)
 - [Complexity](#-complexity)
@@ -212,7 +212,7 @@ trajectory =
 
 ---
 
-## 🧩 Using `planner` in your own code
+## 🧩 Using `planner` in code
 
 ```python
 from planner import planner
