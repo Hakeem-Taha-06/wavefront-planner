@@ -1,4 +1,4 @@
-"""Wavefront planner with 8-point connectivity. Owner: Person 2."""
+"""Wavefront planner with 8-point connectivity."""
 from cell_queue import CellQueue
 from common import DIRECTIONS, FREE, GOAL, OBSTACLE
 from maps import EXAMPLE_MAP, EXAMPLE_START

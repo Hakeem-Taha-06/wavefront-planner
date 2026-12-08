@@ -1,4 +1,4 @@
-"""Load maze.mat. Owner: Person 1."""
+"""Load the big maze from maze.mat."""
 from scipy.io import loadmat
 
 def load_maze(path):

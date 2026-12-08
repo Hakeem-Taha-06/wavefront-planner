@@ -1,8 +1,6 @@
-"""FIFO queue of cells. Owner: Person 1.
+"""FIFO queue of cells, built from scratch as a singly linked list.
 
-TEMPORARY: the deque version lets others work now. Replace the inside of this
-class with your own implementation, keeping the method names and behaviour.
-No deque may remain at submission.
+enqueue adds at the tail and dequeue removes from the head, both in O(1).
 """
 
 class _Node:

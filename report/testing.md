@@ -1,18 +1,20 @@
-# Testing (Yomna Sabry)
+# Testing
 
 ## How to run
 
 From the project folder:
 
-    python -m unittest tests -v      # all 39 tests
+    python -m unittest tests -v      # all 41 tests
     python tests.py --timing         # timing table for the Big-O section
-    python tests/plot_results.py     # saves the two trajectory plots in report/
+    python main.py --save            # saves all figures (plots, heatmaps, animations) in report/
 
-The tests use only Python's built-in `unittest`. The big-maze tests also need
-`scipy`, for `maze_loader.py`. If `maze.mat` is missing, those tests are skipped.
-The plots need `matplotlib`.
+Install everything with `pip install -r requirements.txt`. The tests use only
+Python's built-in `unittest`. The big-maze tests need `scipy` and the
+input-type tests need `numpy`. If one of them, or `maze.mat`, is missing,
+those tests are skipped instead of failing. The plots need `matplotlib`.
 
-**Result: 39 tests run, 39 pass (about 2.5 s).**
+**Result: 41 tests run, 41 pass (about 3.5 s).** Without scipy: 36 pass and
+5 are skipped. Without scipy and numpy: 35 pass and 6 are skipped.
 
 ## What the planner returns
 
@@ -115,6 +117,15 @@ Rule 6 uses the order in `common.DIRECTIONS`. A separate test checks that
 Facts: the maze is 242 x 242 and the goal is at (5, 150). The start's value is
 2235, so the optimal trajectory has 2234 points.
 
+### Input types (`InputTypeTests`)
+
+The grader may call `planner` with her own maps, which may not be Python lists.
+
+| Test | Expected | Result |
+|---|---|---|
+| PDF map as a numpy array of `uint8`, `int64` and `float64` | value map and trajectory equal the PDF; every value is a plain Python `int` (prints `21`, not `21.0`) | Pass |
+| Raw `maze.mat` array straight from `scipy.io.loadmat` (`uint8`), without `maze_loader.py` | highest value 2286, trajectory 2234 points, value map equals the reference BFS | Pass |
+
 ### Stress tests
 
 Both stress tests use a fixed seed, so any failure can be repeated.
@@ -140,9 +151,12 @@ For every map:
 
 ## Plots
 
-Dark blue cells are obstacles, white cells are free, light blue is the start,
-green is the goal, and dark red is the trajectory. Both plots come from
-`python tests/plot_results.py`.
+All figures come from `python main.py --save`. A normal `python main.py`
+shows them in windows and writes no files.
+
+**Trajectory maps.** Dark blue cells are obstacles, white cells are free,
+light blue is the start, green is the goal, and dark red is the trajectory.
+On the PDF map, each cell also shows its wave value.
 
 PDF example, start (13, 2), 20 points:
 
@@ -153,6 +167,16 @@ Big maze, start (45, 4), 2234 points:
 ![Big maze trajectory](trajectory_big_maze.png)
 
 Both trajectories have the same shape as the figures in the project PDF.
+
+**Heatmaps.** Each reached cell is coloured by its wave value: light yellow
+next to the goal, dark red far from it. Grey cells are obstacles. The colour
+bar gives the scale. They show what the tests check: the values grow by
+exactly 1 per ring around the goal, and the trajectory always moves from a
+darker cell to a lighter one.
+
+![PDF map heatmap](heatmap_pdf_map.png)
+
+![Big maze heatmap](heatmap_big_maze.png)
 
 ## Timing and Big-O
 
@@ -182,7 +206,9 @@ by about 4, so the time per cell stays almost constant. That is what
 Python, because the queue creates one node object per cell. It is not extra
 work done by the algorithm.)
 
-## Bug found by testing
+## Bugs found by testing
+
+### 1. The example map did not match the PDF
 
 **The example map in `maps.py` did not match the PDF.** Rows 7, 8, 9, 10 and
 13 were typed one column off. For example, row 7 was `10011111000000110001`,
@@ -198,7 +224,24 @@ The trajectory test passed even with the wrong map, because the path does
 not pass through any of the mistyped cells. This shows why it matters to check the whole value_map
 and not only the path.
 
-No bugs were found in `planner.py`.
+### 2. Wrong results when the map comes straight from maze.mat
+
+`scipy.io.loadmat` reads `maze.mat` as `uint8`, a numpy type that only holds
+whole numbers from 0 to 255. The planner copied the map with
+`[list(row) for row in map]`, which kept that type for the wave values. In the
+big maze the values go up to 2286, so after 255 they wrapped back to 0. A cell
+with 0 looks unvisited, so the wave went wrong: the highest value was 255 and
+the trajectory had 190 points instead of 2234. Python also printed
+`RuntimeWarning: overflow encountered in scalar add`.
+
+Our own `main.py` did not show this, because `maze_loader.py` turns every cell
+into a Python `int`. A grader who loads `maze.mat` herself would have seen it.
+Maps stored as decimals had a smaller version of the same problem: values
+printed as `21.0`.
+
+**Fix (in `planner.py`):** copy every cell as a Python `int`:
+`value_map = [[int(cell) for cell in row] for row in map]`. The algorithm and
+the results on list maps did not change. `InputTypeTests` now guards this.
 
 ## How we know the tests can catch bugs
 
@@ -208,3 +251,5 @@ A test that never fails proves nothing, so we broke the code on purpose
 - With the old `maps.py`, `test_example_map_matches_pdf` fails and names row 7.
 - With the neighbour order reversed, `test_directions_follow_pdf_priority`
   fails, and the trajectory rules report the wrong step choice.
+- With the old map copy (`[list(row) for row in map]`), both input-type tests
+  fail: the values stay numpy types, and the raw maze gives the wrong path.
