@@ -5,8 +5,6 @@ Run from the project folder:
     python tests/plot_results.py
 
 Writes report/trajectory_pdf_map.png and report/trajectory_big_maze.png.
-Uses the PDF map typed into tests/test_planner.py, not maps.py
-(maps.py has typos, see report/testing.md).
 """
 import os
 import sys
@@ -16,14 +14,14 @@ matplotlib.use("Agg")  # write files only, no window
 import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap
 
-TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
-PROJECT_DIR = os.path.dirname(TESTS_DIR)
+PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT_DIR)
-sys.path.insert(0, TESTS_DIR)
 
+from maps import EXAMPLE_MAP, EXAMPLE_START, MAZE_START  # noqa: E402
 from maze_loader import load_maze  # noqa: E402
 from planner import planner  # noqa: E402
-from test_planner import MAZE_PATH, MAZE_START, PDF_MAP, PDF_START  # noqa: E402
+
+MAZE_PATH = os.path.join(PROJECT_DIR, "maze.mat")
 
 # colour index per cell: 0 free, 1 obstacle, 2 goal, 3 path, 4 start
 COLOURS = ListedColormap(["white", "#000080", "#80ff80", "#800000", "#0080ff"])
@@ -50,7 +48,7 @@ def save_plot(grid, start, title, path, cell_size):
 
 def main():
     report_dir = os.path.join(PROJECT_DIR, "report")
-    save_plot(PDF_MAP, PDF_START, "Trajectory Map: PDF example",
+    save_plot(EXAMPLE_MAP, EXAMPLE_START, "Trajectory Map: PDF example",
               os.path.join(report_dir, "trajectory_pdf_map.png"), cell_size=0.3)
     save_plot(load_maze(MAZE_PATH), MAZE_START, "Trajectory Map: big maze",
               os.path.join(report_dir, "trajectory_big_maze.png"), cell_size=0.04)

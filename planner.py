@@ -111,7 +111,7 @@ if __name__ == "__main__":
     
 # ---------------------------------------------------------------------------
 # STRESS TEST (kept as a comment, as the assignment allows).
-# The full version, with all test cases, is in tests/test_planner.py.
+# The full version, with all test cases, is in tests.py.
 # It compares every cell of value_map with a simple BFS on 200 random maps
 # and checks that each trajectory is valid, optimal and follows the
 # neighbour priority. Result: 200/200 maps matched.
