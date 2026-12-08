@@ -1,0 +1,5 @@
+# Install with: pip install -r requirements.txt
+# Python 3.9 or newer.
+
+scipy>=1.10        # maze_loader.py: reads maze.mat (also installs numpy)
+matplotlib>=3.7    # visualize.py and tests/plot_results.py: trajectory plots
