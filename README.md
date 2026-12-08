@@ -238,18 +238,6 @@ The map can be a list of lists or a numpy array of any number type, for example 
 | 🚫 Start outside the map or on an obstacle | unfilled copy of the map | `[]` |
 | ❓ Map has no goal | unfilled copy of the map | `[]` |
 
-<details>
-<summary><b>🎨 Plot a map yourself</b></summary>
-
-```python
-from visualize import plot_result, plot_heatmap, animate_wavefront, print_result
-
-print_result(value_map, trajectory)                         # PDF-style printout
-plot_result(grid, trajectory, "My map", value_map=value_map)  # opens a window
-plot_heatmap(value_map, trajectory, "My heatmap", save_path="heatmap.png")
-animate_wavefront(value_map, trajectory, "My wave", "wave.gif")
-```
-
 Every plotting function shows a window when `save_path` is left out, and saves the figure when it is given.
 
 </details>
