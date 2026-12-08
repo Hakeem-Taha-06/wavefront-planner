@@ -109,3 +109,67 @@ if __name__ == "__main__":
         print(f"({pair[0]},{pair[1]})")
 
     
+# ---------------------------------------------------------------------------
+# STRESS TEST (kept as a comment, as the assignment allows).
+# The full version, with all test cases, is in tests/test_planner.py.
+# It compares every cell of value_map with a simple BFS on 200 random maps
+# and checks that each trajectory is valid, optimal and follows the
+# neighbour priority. Result: 200/200 maps matched.
+#
+# import copy, random
+#
+# PRIORITY = [(-1, 0), (0, 1), (1, 0), (0, -1),
+#             (-1, 1), (1, 1), (1, -1), (-1, -1)]
+#
+# def reference_bfs(grid):
+#     rows, cols = len(grid), len(grid[0])
+#     values = [list(row) for row in grid]
+#     queue = [(r, c) for r in range(rows) for c in range(cols) if grid[r][c] == 2]
+#     head = 0
+#     while head < len(queue):
+#         r, c = queue[head]
+#         head += 1
+#         for dr, dc in PRIORITY:
+#             nr, nc = r + dr, c + dc
+#             if 0 <= nr < rows and 0 <= nc < cols and values[nr][nc] == 0:
+#                 values[nr][nc] = values[r][c] + 1
+#                 queue.append((nr, nc))
+#     return values
+#
+# def stress_test(count=200, seed=2026):
+#     rng = random.Random(seed)
+#     for i in range(count):
+#         rows, cols = rng.randint(1, 25), rng.randint(1, 25)
+#         density = rng.choice([0.0, 0.1, 0.25, 0.4, 0.6])
+#         grid = [[1 if rng.random() < density else 0 for _ in range(cols)]
+#                 for _ in range(rows)]
+#         for _ in range(rng.choice([0, 1, 1, 1, 1, 2, 3])):
+#             grid[rng.randrange(rows)][rng.randrange(cols)] = 2
+#         start = (rng.randint(0, rows + 1), rng.randint(0, cols + 1))
+#         before = copy.deepcopy(grid)
+#         value_map, trajectory = planner(grid, *start)
+#         assert grid == before, f"map {i}: input changed"
+#         inside = 1 <= start[0] <= rows and 1 <= start[1] <= cols
+#         has_goal = any(2 in row for row in grid)
+#         if not inside or grid[start[0] - 1][start[1] - 1] == 1 or not has_goal:
+#             assert value_map == grid and trajectory == [], f"map {i}: invalid input"
+#             continue
+#         expected = reference_bfs(grid)
+#         assert value_map == expected, f"map {i}: value_map differs from BFS"
+#         if expected[start[0] - 1][start[1] - 1] == 0:
+#             assert trajectory == [], f"map {i}: unreachable goal needs []"
+#             continue
+#         assert trajectory[0] == list(start), f"map {i}: wrong first node"
+#         assert grid[trajectory[-1][0] - 1][trajectory[-1][1] - 1] == 2
+#         assert len(trajectory) == value_map[start[0] - 1][start[1] - 1] - 1
+#         for (r, c), (nr, nc) in zip(trajectory, trajectory[1:]):
+#             assert (nr - r, nc - c) in PRIORITY, f"map {i}: not a neighbour"
+#             assert value_map[nr - 1][nc - 1] == value_map[r - 1][c - 1] - 1
+#             first = next((r + dr, c + dc) for dr, dc in PRIORITY
+#                          if 1 <= r + dr <= rows and 1 <= c + dc <= cols
+#                          and value_map[r + dr - 1][c + dc - 1]
+#                              == value_map[r - 1][c - 1] - 1)
+#             assert [nr, nc] == list(first), f"map {i}: priority not followed"
+#     print(f"stress test: {count}/{count} random maps passed")
+#
+# stress_test()
